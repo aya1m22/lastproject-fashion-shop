@@ -1,0 +1,8 @@
+{
+  "name": "ai-fashion-shop-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.mjs"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "query": "\n-- Add mock reviews with comments\nINSERT IGNORE INTO reviews (product_id, user_id, rating, comment, createdAt) VALUES\n(1, 1, 5, 'Amazing quality! Fits perfectly and arrived quickly. Highly recommend!', NOW()),\n(1, 2, 4, 'Good product but took a bit longer to arrive than expected.', NOW()),\n(2, 1, 5, 'Love the color and material. Great value for money!', NOW()),\n(3, 3, 3, 'Average quality. Expected better for the price.', NOW()),\n(4, 2, 5, 'Perfect fit! Exactly as described in the photos.', NOW()),\n(5, 1, 4, 'Nice design but slightly different from the picture.', NOW());\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway06.us-east-1.prod.aws.tidbcloud.com --port 4000 --user BR9gTbon1qMGa6F.root --database BQShpHiwNBATfipKaRA2tW --execute \n-- Add mock reviews with comments\nINSERT IGNORE INTO reviews (product_id, user_id, rating, comment, createdAt) VALUES\n(1, 1, 5, 'Amazing quality! Fits perfectly and arrived quickly. Highly recommend!', NOW()),\n(1, 2, 4, 'Good product but took a bit longer to arrive than expected.', NOW()),\n(2, 1, 5, 'Love the color and material. Great value for money!', NOW()),\n(3, 3, 3, 'Average quality. Expected better for the price.', NOW()),\n(4, 2, 5, 'Perfect fit! Exactly as described in the photos.', NOW()),\n(5, 1, 4, 'Nice design but slightly different from the picture.', NOW());\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 264
+}
