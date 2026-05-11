@@ -1,12 +1,14 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Link, useRoute } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { ChevronLeft, Heart, Loader2, Share2, ShoppingBag } from "lucide-react";
+import { ChevronRight, Heart, Loader2, ShoppingBag, Plus, Minus, Search, User } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
 
-const DEFAULT_APPAREL_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
-const DEFAULT_SHOE_SIZES = ["6", "7", "8", "9", "10", "11", "12"];
-const DEFAULT_COLORS = ["Black", "White", "Navy", "Gray", "Beige", "Brown"];
+import Navbar from "@/components/Navbar";
+
+const DEFAULT_APPAREL_SIZES = ["XS", "S", "M", "L", "XL"];
+const DEFAULT_COLORS = ["Black", "White", "Navy", "Gray", "Beige"];
 
 export default function ProductDetail() {
   const [, params] = useRoute("/product/:id");
@@ -17,15 +19,18 @@ export default function ProductDetail() {
   const [selectedColor, setSelectedColor] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
+  const [openSection, setOpenSection] = useState<string | null>("details");
 
   const productId = Number.parseInt((params?.id as string) || "0", 10);
   const { data: product, isLoading, refetch } = trpc.products.getById.useQuery({ id: productId });
+  const { data: recommended = [] } = trpc.products.list.useQuery({ category: product?.category, limit: 4 });
+  
   const addToCartMutation = trpc.cart.addItem.useMutation();
-
   const { data: favoriteState } = trpc.favorites.isFavorite.useQuery(
     { productId },
     { enabled: isAuthenticated && Number.isFinite(productId) && productId > 0 },
   );
+
   const toggleFavoriteMutation = trpc.favorites.toggle.useMutation({
     onSuccess: async () => {
       await utils.favorites.list.invalidate();
@@ -33,18 +38,11 @@ export default function ProductDetail() {
     },
   });
 
-  const isShoeProduct = useMemo(() => {
-    if (!product) return false;
-    const name = product.name?.toLowerCase() || "";
-    return product.subcategory === "shoes" || name.includes("shoe") || name.includes("sneaker") || name.includes("boot");
-  }, [product]);
-
   const sizes = useMemo(() => {
     if (!product) return [];
     const parsed = Array.isArray(product.sizes) ? product.sizes.map(String) : [];
-    if (parsed.length > 0) return parsed;
-    return isShoeProduct ? DEFAULT_SHOE_SIZES : DEFAULT_APPAREL_SIZES;
-  }, [product, isShoeProduct]);
+    return parsed.length > 0 ? parsed : DEFAULT_APPAREL_SIZES;
+  }, [product]);
 
   const colors = useMemo(() => {
     if (!product) return [];
@@ -64,9 +62,6 @@ export default function ProductDetail() {
     }, {});
   }, [product, colors]);
 
-  const canBuySelectedColor = selectedColor ? (colorStock[selectedColor] ?? 0) >= quantity : false;
-  const isOutOfStock = Number(product?.stock || 0) <= 0;
-
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
       alert("Please log in to add items to cart.");
@@ -76,11 +71,6 @@ export default function ProductDetail() {
       alert("Please select a size and color.");
       return;
     }
-    if (!canBuySelectedColor) {
-      alert("Selected color is out of stock.");
-      return;
-    }
-
     setIsAdding(true);
     try {
       await addToCartMutation.mutateAsync({
@@ -89,13 +79,9 @@ export default function ProductDetail() {
         size: selectedSize,
         color: selectedColor,
       });
-      alert("Added to cart!");
+      alert("Added to bag!");
       await refetch();
       await utils.cart.getItems.invalidate();
-      setQuantity(1);
-      if ((colorStock[selectedColor] ?? 0) - quantity <= 0) {
-        setSelectedColor("");
-      }
     } catch (error: any) {
       alert(error?.message || "Failed to add to cart");
     } finally {
@@ -103,124 +89,90 @@ export default function ProductDetail() {
     }
   };
 
-  const handleToggleFavorite = async () => {
-    if (!isAuthenticated) {
-      alert("Please log in to use favorites.");
-      return;
-    }
-    await toggleFavoriteMutation.mutateAsync({ productId });
-  };
-
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-red-500" />
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-accent" />
       </div>
     );
   }
 
-  if (!product) {
-    return (
-      <div className="min-h-screen bg-white">
-        <nav className="border-b border-gray-200 sticky top-0 bg-white z-50">
-          <div className="container flex items-center justify-between h-16">
-            <Link href="/" className="text-2xl font-bold text-black flex items-center gap-2">
-              <ShoppingBag className="w-8 h-8 text-red-500" />
-              StyleAI
-            </Link>
-          </div>
-        </nav>
-        <div className="container py-12 text-center">
-          <p className="text-gray-600">Product not found</p>
-        </div>
-      </div>
-    );
-  }
+  if (!product) return null;
 
   return (
-    <div className="min-h-screen bg-white">
-      <nav className="border-b border-gray-200 sticky top-0 bg-white z-50">
-        <div className="container flex items-center justify-between h-16">
-          <Link href="/" className="text-2xl font-bold text-black flex items-center gap-2">
-            <ShoppingBag className="w-8 h-8 text-red-500" />
-            StyleAI
-          </Link>
-          <div className="flex items-center gap-8">
-            <Link href="/men" className="text-gray-700 hover:text-black font-medium">Men</Link>
-            <Link href="/women" className="text-gray-700 hover:text-black font-medium">Women</Link>
-            <Link href="/cart" className="text-gray-700 hover:text-black font-medium">Cart</Link>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-background">
+      <Navbar />
 
-      <div className="border-b border-gray-200">
-        <div className="container py-4 text-sm">
-          <Link href="/" className="text-gray-600 hover:text-black">Home</Link>
-          <span className="text-gray-400 mx-2">/</span>
-          <Link href={product.category === "men" ? "/men" : "/women"} className="text-gray-600 hover:text-black capitalize">
-            {product.category}
-          </Link>
-          <span className="text-gray-400 mx-2">/</span>
-          <span className="text-black font-medium">{product.name}</span>
-        </div>
-      </div>
-
-      <div className="container py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          <div>
-            <div className="w-full bg-gray-100 rounded-lg overflow-hidden mb-4">
-              <img src={product.imageUrl || ""} alt={product.name} className="w-full h-96 object-cover" />
+      <div className="container pt-32 pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
+          {/* Left Column: Stacked Image Gallery */}
+          <div className="space-y-8">
+            <div className="bg-gray-50 aspect-[3/4] overflow-hidden">
+               <img src={product.imageUrl || ""} alt={product.name} className="w-full h-full object-cover" />
             </div>
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <ChevronLeft className="w-4 h-4" />
-              Pinterest photo source
+            {/* Mocking additional images for editorial feel */}
+            <div className="grid grid-cols-2 gap-8">
+              <div className="bg-gray-50 aspect-[3/4] overflow-hidden opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+                <img src={product.imageUrl || ""} alt={product.name} className="w-full h-full object-cover" />
+              </div>
+              <div className="bg-gray-50 aspect-[3/4] overflow-hidden opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+                <img src={product.imageUrl || ""} alt={product.name} className="w-full h-full object-cover" />
+              </div>
             </div>
           </div>
 
-          <div>
-            <p className="text-xs uppercase tracking-wide text-gray-500 mb-2">{product.subcategory}</p>
-            <h1 className="text-4xl font-bold text-black mb-2">{product.name}</h1>
-            <p className="text-gray-600 mb-6">{product.description}</p>
-
-            <div className="mb-8">
-              <span className="text-4xl font-bold text-black">${product.price}</span>
+          {/* Right Column: Product Info */}
+          <div className="lg:sticky lg:top-32 h-fit">
+            <div className="mb-10">
+              <p className="small-caps text-accent mb-4 capitalize">{product.category} &mdash; {product.subcategory}</p>
+              <h1 className="font-serif text-4xl md:text-5xl mb-4 leading-tight">{product.name}</h1>
+              <p className="font-sans font-light text-2xl text-foreground/80">${product.price}</p>
             </div>
 
-            <div className="mb-8">
-              <h3 className="font-semibold text-black mb-3">Color</h3>
-              <div className="flex gap-3 flex-wrap">
-                {colors.map((color: string) => {
-                  const count = colorStock[color] ?? 0;
-                  const unavailable = count <= 0;
-                  return (
-                    <button
-                      key={color}
-                      onClick={() => !unavailable && setSelectedColor(color)}
-                      disabled={unavailable}
-                      className={`px-4 py-2 rounded-lg border-2 transition ${
-                        unavailable
-                          ? "border-red-500 text-red-600 bg-red-50 cursor-not-allowed"
-                          : selectedColor === color
-                          ? "border-red-500 bg-red-50"
-                          : "border-gray-300 hover:border-gray-400"
-                      }`}
-                    >
-                      {color} {unavailable ? "(Out)" : `(${count})`}
-                    </button>
-                  );
-                })}
+            <div className="mb-12">
+              <p className="font-sans font-light text-foreground/70 leading-relaxed max-w-lg">
+                {product.description || "A masterclass in contemporary elegance, this piece features refined silhouettes and premium materials designed for the modern wardrobe."}
+              </p>
+            </div>
+
+            {/* Color Selector */}
+            <div className="mb-10">
+              <p className="small-caps mb-4">Select Color</p>
+              <div className="flex gap-4">
+                {colors.map((color) => (
+                  <button
+                    key={color}
+                    onClick={() => setSelectedColor(color)}
+                    className={`w-8 h-8 rounded-full border border-foreground/10 p-0.5 transition-all duration-300 ${selectedColor === color ? "ring-1 ring-foreground ring-offset-2" : ""}`}
+                    title={color}
+                  >
+                    <div 
+                      className="w-full h-full rounded-full" 
+                      style={{ 
+                        backgroundColor: color.toLowerCase() === "white" ? "#fff" : 
+                                         color.toLowerCase() === "black" ? "#000" : 
+                                         color.toLowerCase() === "navy" ? "#000080" : 
+                                         color.toLowerCase() === "gold" ? "#B89A6A" : "#ccc" 
+                      }} 
+                    />
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="mb-8">
-              <h3 className="font-semibold text-black mb-3">Size</h3>
-              <div className="flex gap-3 flex-wrap">
-                {sizes.map((size: string) => (
+            {/* Size Selector */}
+            <div className="mb-12">
+              <div className="flex justify-between items-center mb-4">
+                <p className="small-caps">Select Size</p>
+                <button className="small-caps text-foreground/40 border-b border-transparent hover:border-foreground/20 transition-all">Size Guide</button>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {sizes.map((size) => (
                   <button
                     key={size}
                     onClick={() => setSelectedSize(size)}
-                    className={`px-4 py-2 rounded-lg border-2 transition ${
-                      selectedSize === size ? "border-red-500 bg-red-50" : "border-gray-300 hover:border-gray-400"
+                    className={`w-14 h-14 border small-caps transition-all duration-300 ${
+                      selectedSize === size ? "bg-foreground text-background border-foreground" : "border-foreground/10 hover:border-foreground/30"
                     }`}
                   >
                     {size}
@@ -229,69 +181,81 @@ export default function ProductDetail() {
               </div>
             </div>
 
-            <div className="mb-8">
-              <h3 className="font-semibold text-black mb-3">Quantity</h3>
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="w-10 h-10 border border-gray-300 rounded-lg hover:bg-gray-50"
-                >
-                  -
-                </button>
-                <span className="text-lg font-semibold text-black w-8 text-center">{quantity}</span>
-                <button
-                  onClick={() => setQuantity(quantity + 1)}
-                  className="w-10 h-10 border border-gray-300 rounded-lg hover:bg-gray-50"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            <div className="flex gap-4 mb-8">
+            {/* Actions */}
+            <div className="space-y-6">
               <button
                 onClick={handleAddToCart}
-                disabled={isAdding || isOutOfStock || !selectedColor || !selectedSize || !canBuySelectedColor}
-                className="flex-1 btn-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                disabled={isAdding}
+                className="btn-ghost w-full py-5 text-sm tracking-[0.2em] relative overflow-hidden"
               >
-                {isAdding ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Adding...
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="w-5 h-5" />
-                    Add to Cart
-                  </>
-                )}
+                {isAdding ? "Processing..." : "Add to Bag"}
               </button>
-              <button
-                onClick={handleToggleFavorite}
-                className={`w-12 h-12 border rounded-lg hover:bg-gray-50 flex items-center justify-center ${
-                  favoriteState?.isFavorite ? "border-red-500 text-red-500" : "border-gray-300 text-gray-600"
-                }`}
+              
+              <button 
+                onClick={() => toggleFavoriteMutation.mutate({ productId })}
+                className="flex items-center justify-center gap-2 w-full text-foreground/60 hover:text-foreground transition-colors py-2"
               >
-                <Heart className={`w-5 h-5 ${favoriteState?.isFavorite ? "fill-current" : ""}`} />
-              </button>
-              <button className="w-12 h-12 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center justify-center">
-                <Share2 className="w-5 h-5 text-gray-600" />
+                <Heart className={`w-4 h-4 ${favoriteState?.isFavorite ? "fill-accent text-accent" : ""}`} />
+                <span className="small-caps">Save to Wishlist</span>
               </button>
             </div>
 
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <p className="text-sm text-gray-600">
-                <span className="font-semibold text-black">{product.stock}</span> total items in stock
-              </p>
-              {selectedColor && (
-                <p className="text-sm text-gray-600 mt-1">
-                  <span className="font-semibold text-black">{colorStock[selectedColor] ?? 0}</span> {selectedColor} items left
-                </p>
-              )}
+            {/* Accordions */}
+            <div className="mt-16 border-b border-foreground/10">
+              {[
+                { id: "details", label: "Product Details", content: "Expertly crafted from sustainable materials. Features a relaxed fit and architectural details." },
+                { id: "materials", label: "Composition & Care", content: "100% Organic Silk. Dry clean only. Handled with care in our Italian atelier." },
+                { id: "shipping", label: "Delivery & Returns", content: "Complimentary worldwide shipping. Standard delivery 3-5 business days." },
+              ].map((section) => (
+                <div key={section.id} className="border-t border-foreground/10">
+                  <button 
+                    onClick={() => setOpenSection(openSection === section.id ? null : section.id)}
+                    className="accordion-trigger"
+                  >
+                    <span className="font-serif text-lg">{section.label}</span>
+                    {openSection === section.id ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  </button>
+                  <div className={`overflow-hidden transition-all duration-500 ${openSection === section.id ? "max-h-40 py-4" : "max-h-0"}`}>
+                    <p className="font-sans font-light text-foreground/60 text-sm leading-relaxed">
+                      {section.content}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
+
+        {/* Recommended Section */}
+        <div className="mt-32">
+          <div className="flex items-end justify-between mb-12">
+            <h2 className="font-serif text-3xl">You May Also Like</h2>
+            <Link href="/women" className="small-caps border-b border-foreground pb-1">View Collection</Link>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {recommended.map((item) => (
+              <Link key={item.id} href={`/product/${item.id}`} className="product-card-luxury group">
+                <div className="product-image-container">
+                  <img src={item.imageUrl || ""} alt={item.name} />
+                  <div className="add-to-cart-overlay">Quick View</div>
+                </div>
+                <div>
+                  <h3 className="font-serif text-lg mb-1">{item.name}</h3>
+                  <p className="font-sans font-light text-sm text-foreground/60">${item.price}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
+
+      {/* Mini Footer */}
+      <footer className="bg-foreground text-background py-12 mt-24">
+        <div className="container text-center">
+           <h2 className="font-serif text-2xl tracking-widest uppercase mb-4">Aura</h2>
+           <p className="small-caps text-[10px] text-background/40">&copy; 2026 Aura Collective.</p>
+        </div>
+      </footer>
     </div>
   );
 }

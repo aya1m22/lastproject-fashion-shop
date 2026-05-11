@@ -1,8 +1,9 @@
 import { type MouseEvent, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { AlertCircle, ChevronLeft, Filter, Heart, Loader2, ShoppingBag } from "lucide-react";
+import { AlertCircle, ChevronLeft, Filter, Heart, Loader2 } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
+import Navbar from "@/components/Navbar";
 
 const WOMEN_SUBCATEGORIES = ["all", "dresses", "shirts", "pants", "pajamas", "bags", "accessories", "shoes"] as const;
 
@@ -54,169 +55,120 @@ export default function Women() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      <nav className="border-b border-gray-200 sticky top-0 bg-white z-50">
-        <div className="container flex items-center justify-between h-16">
-          <Link href="/" className="text-2xl font-bold text-black flex items-center gap-2">
-            <ShoppingBag className="w-8 h-8" style={{ color: "#8B7355" }} />
-            StyleAI
-          </Link>
-          <div className="hidden md:flex items-center gap-8">
-            <Link href="/men" className="text-gray-700 hover:text-black font-medium">Men</Link>
-            <Link href="/women" className="text-black font-medium border-b-2" style={{ borderColor: "#8B7355" }}>Women</Link>
-            <Link href="/ai-chat" className="text-gray-700 hover:text-black font-medium">Quick Help</Link>
-            <Link href="/cart" className="text-gray-700 hover:text-black font-medium">Cart</Link>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-background">
+      <Navbar />
 
-      <div className="bg-gradient-to-r from-gray-900 to-gray-800 py-12">
+      <header className="pt-32 pb-12 border-b border-foreground/5 mb-12">
         <div className="container">
           <div className="flex items-center gap-4 mb-6">
-            <Link href="/" className="flex items-center gap-2 text-gray-300 hover:text-white transition">
+            <Link href="/" className="flex items-center gap-2 small-caps text-foreground/40 hover:text-foreground transition">
               <ChevronLeft className="w-4 h-4" />
-              Back
+              Home
             </Link>
           </div>
-          <h1 className="text-4xl font-bold text-white mb-2">Women's Collection</h1>
-          <p className="text-gray-300">Real Pinterest images with subcategories and live inventory</p>
+          <h1 className="font-serif text-5xl md:text-6xl mb-4">Women's Collection</h1>
+          <p className="small-caps text-accent">Timeless Elegance</p>
         </div>
-      </div>
+      </header>
 
-      <div className="container py-12">
-        <div className="flex flex-wrap gap-3 mb-8">
+      <div className="container pb-24">
+        {/* Subcategory Pills */}
+        <div className="flex flex-wrap gap-4 mb-12">
           {WOMEN_SUBCATEGORIES.map((item) => (
             <button
               key={item}
               onClick={() => setSubcategory(item)}
-              className={`px-4 py-2 rounded-full border text-sm font-medium transition ${
-                subcategory === item ? "bg-black text-white border-black" : "bg-white text-gray-700 border-gray-300 hover:border-gray-500"
+              className={`small-caps px-6 py-2 border transition-all duration-300 ${
+                subcategory === item ? "bg-foreground text-background border-foreground" : "border-foreground/10 hover:border-foreground/30 text-foreground/40"
               }`}
             >
-              {item.charAt(0).toUpperCase() + item.slice(1)}
+              {item}
             </button>
           ))}
         </div>
 
-        <div className="grid lg:grid-cols-4 gap-8">
-          <div className="hidden lg:block">
-            <div className="bg-gray-50 rounded-lg p-6 sticky top-20">
-              <h3 className="font-bold text-black mb-4 flex items-center gap-2">
-                <Filter className="w-5 h-5" style={{ color: "#8B7355" }} />
-                Filters
-              </h3>
-              <div className="space-y-6">
-                <div>
-                  <label className="block text-sm font-semibold text-black mb-3">Sort By</label>
-                  <select
-                    value={sortBy}
-                    onChange={(event) => setSortBy(event.target.value as any)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none"
-                  >
-                    <option value="newest">Newest</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-black mb-3">Price Range</label>
-                  <div className="space-y-3">
-                    <div>
-                      <label className="text-xs text-gray-600 block mb-1">Min: ${priceRange[0]}</label>
-                      <input
-                        type="range"
-                        min="0"
-                        max="500"
-                        value={priceRange[0]}
-                        onChange={(event) => setPriceRange([Number.parseInt(event.target.value, 10), priceRange[1]])}
-                        className="w-full accent-amber-700"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs text-gray-600 block mb-1">Max: ${priceRange[1]}</label>
-                      <input
-                        type="range"
-                        min="0"
-                        max="500"
-                        value={priceRange[1]}
-                        onChange={(event) => setPriceRange([priceRange[0], Number.parseInt(event.target.value, 10)])}
-                        className="w-full accent-amber-700"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-gray-200">
-                  <p className="text-sm text-gray-600">
-                    Showing <strong className="text-black">{filteredProducts.length}</strong> products
-                  </p>
-                </div>
+        <div className="grid lg:grid-cols-4 gap-12">
+          {/* Sidebar Filters */}
+          <aside className="hidden lg:block space-y-12 h-fit sticky top-32">
+            <div>
+              <p className="small-caps mb-6">Sort By</p>
+              <div className="flex flex-col gap-4">
+                {[
+                  { label: "Newest", value: "newest" },
+                  { label: "Price Low to High", value: "price-asc" },
+                  { label: "Price High to Low", value: "price-desc" },
+                ].map((opt) => (
+                   <button 
+                     key={opt.value}
+                     onClick={() => setSortBy(opt.value as any)}
+                     className={`text-left font-sans font-light text-sm transition-colors ${sortBy === opt.value ? "text-foreground" : "text-foreground/40 hover:text-foreground"}`}
+                   >
+                     {opt.label}
+                   </button>
+                ))}
               </div>
             </div>
-          </div>
 
-          <div className="lg:col-span-3">
+            <div>
+               <p className="small-caps mb-6">Price Range</p>
+               <div className="space-y-6">
+                 <div>
+                   <p className="text-[10px] small-caps text-foreground/40 mb-2">Max Price: ${priceRange[1]}</p>
+                   <input
+                     type="range"
+                     min="0"
+                     max="500"
+                     value={priceRange[1]}
+                     onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value)])}
+                     className="w-full accent-foreground"
+                   />
+                 </div>
+               </div>
+            </div>
+
+            <div className="pt-8 border-t border-foreground/5">
+               <p className="small-caps text-[10px] text-foreground/40">
+                 Showing {filteredProducts.length} results
+               </p>
+            </div>
+          </aside>
+
+          {/* Product Grid */}
+          <main className="lg:col-span-3">
             {isLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 animate-spin" style={{ color: "#8B7355" }} />
+              <div className="flex items-center justify-center py-24">
+                <Loader2 className="w-8 h-8 animate-spin text-accent" />
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="bg-gray-50 rounded-lg p-12 text-center">
-                <AlertCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-black mb-2">No products found</h3>
-                <p className="text-gray-600">Try adjusting your filters</p>
+              <div className="py-24 text-center border border-dashed border-foreground/10">
+                <AlertCircle className="w-12 h-12 text-foreground/10 mx-auto mb-4" />
+                <h3 className="font-serif text-2xl mb-2">No items found</h3>
+                <p className="small-caps text-foreground/40">Try adjusting your filters</p>
               </div>
             ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredProducts.map((product: any, idx: number) => (
-                  <Link
-                    key={`${product.id}-${idx}`}
-                    href={`/product/${product.id}`}
-                    className="group card-hover animate-fade-in rounded-xl overflow-hidden block"
-                    style={{ animationDelay: `${idx * 50}ms` }}
-                  >
-                    <div className="relative overflow-hidden rounded-xl mb-4 h-64 bg-gray-100">
-                      <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+                {filteredProducts.map((product: any) => (
+                  <Link key={product.id} href={`/product/${product.id}`} className="product-card-luxury group">
+                    <div className="product-image-container">
+                      <img src={product.imageUrl} alt={product.name} />
                       <button
                         onClick={(event) => handleToggleFavorite(product.id, event)}
-                        className={`absolute top-3 left-3 p-2 rounded-full transition ${
-                          favoriteIds.has(product.id) ? "bg-red-500 text-white" : "bg-white/90 text-gray-700 hover:bg-white"
-                        }`}
+                        className="absolute top-4 right-4 text-foreground/20 hover:text-accent transition-colors"
                       >
-                        <Heart className={`w-4 h-4 ${favoriteIds.has(product.id) ? "fill-current" : ""}`} />
+                        <Heart className={`w-5 h-5 ${favoriteIds.has(product.id) ? "fill-accent text-accent" : ""}`} />
                       </button>
-                      <div className="absolute top-3 right-3">
-                        {product.stock > 0 ? (
-                          <span className="badge-stock-high animate-scale-in">{product.stock} in stock</span>
-                        ) : (
-                          <span className="badge-stock-out animate-scale-in">Out of Stock</span>
-                        )}
-                      </div>
+                      <div className="add-to-cart-overlay">Quick View</div>
                     </div>
-
-                    <div className="p-4">
-                      <p className="text-xs uppercase tracking-wide text-gray-500 mb-1">{product.subcategory}</p>
-                      <h3 className="font-semibold text-black group-hover:text-amber-700 transition mb-2 line-clamp-2">
-                        {product.name}
-                      </h3>
-                      <p className="text-sm text-gray-600 mb-3 line-clamp-2">{product.description}</p>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-2xl font-bold text-black">${product.price}</p>
-                          <p className="text-xs text-gray-500">{product.stock} available</p>
-                        </div>
-                      </div>
+                    <div>
+                      <p className="small-caps text-[10px] text-foreground/40 mb-1">{product.subcategory}</p>
+                      <h3 className="font-serif text-lg mb-1">{product.name}</h3>
+                      <p className="font-sans font-light text-sm text-foreground/60">${product.price}</p>
                     </div>
                   </Link>
                 ))}
               </div>
             )}
-          </div>
+          </main>
         </div>
       </div>
     </div>

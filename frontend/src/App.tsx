@@ -15,7 +15,9 @@ import Cart from "./pages/Cart";
 import Profile from "./pages/Profile";
 import Auth from "./pages/Auth";
 import AdminDashboard from "./pages/AdminDashboard";
+import Accessories from "./pages/Accessories";
 import Invoice from "./pages/Invoice";
+import Checkout from "./pages/Checkout";
 
 function Router() {
   return (
@@ -29,9 +31,11 @@ function Router() {
       <Route path={"/quick-help"} component={AIChatAssistant} />
       <Route path={"/product/:id"} component={ProductDetail} />
       <Route path={"/cart"} component={Cart} />
+      <Route path={"/checkout"} component={Checkout} />
       <Route path={"/profile"} component={Profile} />
       <Route path={"/auth"} component={Auth} />
       <Route path={"/admin"} component={AdminDashboard} />
+      <Route path={"/accessories"} component={Accessories} />
       <Route path={"/invoice/:id"} component={Invoice} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

@@ -1,128 +1,78 @@
 import { Link } from "wouter";
-import { ShoppingBag, Sparkles, Zap, Heart, TrendingUp, ChevronRight } from "lucide-react";
+import { Search, ShoppingBag, User, ArrowRight } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
+import { useEffect, useState } from "react";
+import { trpc } from "@/lib/trpc";
+import Navbar from "@/components/Navbar";
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
+  const { data: newArrivals = [] } = trpc.products.list.useQuery({ limit: 8 });
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Navigation */}
-      <nav className="border-b border-gray-200 sticky top-0 bg-white z-50">
-        <div className="container flex items-center justify-between h-16">
-          <Link href="/" className="text-2xl font-bold text-black flex items-center gap-2">
-            <ShoppingBag className="w-8 h-8" style={{ color: "#8B7355" }} />
-            StyleAI
-          </Link>
-          <div className="hidden md:flex items-center gap-8">
-            <Link href="/men" className="text-gray-700 hover:text-black font-medium transition">
-              Men
-            </Link>
-            <Link href="/women" className="text-gray-700 hover:text-black font-medium transition">
-              Women
-            </Link>
-            <Link href="/ai-chat" className="text-gray-700 hover:text-black font-medium transition flex items-center gap-1">
-              <Sparkles className="w-4 h-4" />
-              Quick Help
-            </Link>
-            <Link href="/cart" className="text-gray-700 hover:text-black font-medium transition">
-              Cart
-            </Link>
-            {isAuthenticated ? (
-              <Link href="/profile" className="text-gray-700 hover:text-black font-medium transition">
-                Profile
-              </Link>
-            ) : (
-              <a href={getLoginUrl()} className="btn-primary" style={{ backgroundColor: "#8B7355" }}>
-                Sign In
-              </a>
-            )}
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-background text-foreground">
+      <Navbar transparent />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900" />
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-amber-400 rounded-full mix-blend-multiply filter blur-3xl" />
-          <div className="absolute top-40 right-10 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl" />
+      <section className="relative h-screen w-full overflow-hidden">
+        <img 
+          src="/assets/hero.png" 
+          alt="Luxury Fashion Hero" 
+          className="absolute inset-0 w-full h-full object-cover brightness-90"
+        />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+          <h1 className="heading-display text-white mb-6 fade-up">The New Era of Style</h1>
+          <p className="small-caps text-white/80 tracking-[0.4em] fade-up [animation-delay:200ms]">
+            Curated by AI. Tailored for You.
+          </p>
+          <div className="mt-12 fade-up [animation-delay:400ms]">
+            <Link href="/women" className="btn-ghost border-white text-white hover:bg-white hover:text-black">
+              Explore Collection
+            </Link>
+          </div>
         </div>
+      </section>
 
-        <div className="relative container py-24 md:py-32">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="animate-fade-in">
-              <h1 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
-                Fashion Meets <span style={{ color: "#D4A574" }}>AI</span>
-              </h1>
-              <p className="text-xl text-gray-300 mb-8 leading-relaxed">
-                Discover your perfect style with our AI-powered fashion assistant. Get personalized outfit recommendations based on your unique style, body type, and budget.
-              </p>
+      {/* Editorial Strip */}
+      <section className="py-20 border-b border-foreground/5">
+        <div className="container flex flex-col md:flex-row items-center justify-between gap-8">
+          <h2 className="font-serif text-5xl md:text-7xl lg:text-8xl tracking-tight opacity-10 select-none uppercase">
+            Spring Summer 2026
+          </h2>
+          <Link href="/women" className="flex items-center gap-4 group">
+            <span className="small-caps border-b border-foreground pb-1">Shop the collection</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-2" />
+          </Link>
+        </div>
+      </section>
 
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/ai-chat" className="btn-primary px-8 py-4 text-lg font-semibold flex items-center justify-center gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1" style={{ backgroundColor: "#8B7355" }}>
-                  <Zap className="w-5 h-5" />
-                  Try Quick Help
+      {/* Asymmetric Category Grid */}
+      <section className="py-24">
+        <div className="container">
+          <div className="asymmetric-grid">
+            <div className="asymmetric-item-large group relative aspect-[16/10] overflow-hidden bg-gray-100">
+              <img src="/assets/women.png" alt="Women's Collection" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                <Link href="/women" className="font-serif text-4xl text-white tracking-widest group-hover:scale-110 transition-transform">
+                  Women
                 </Link>
-                <Link href="/women" className="btn-secondary px-8 py-4 text-lg font-semibold flex items-center justify-center gap-2 border-2 hover:bg-gray-50 transition-all duration-300">
-                  Shop Now
-                  <ChevronRight className="w-5 h-5" />
-                </Link>
-              </div>
-
-              <div className="flex gap-8 mt-12">
-                <div>
-                  <div className="text-3xl font-bold text-white">10K+</div>
-                  <p className="text-gray-400">Happy Customers</p>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-white">500+</div>
-                  <p className="text-gray-400">Fashion Items</p>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-white">98%</div>
-                  <p className="text-gray-400">Satisfaction Rate</p>
-                </div>
               </div>
             </div>
-
-            <div className="hidden md:block animate-slide-in-right">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-amber-400 to-blue-400 rounded-2xl blur-2xl opacity-20" />
-                <div
-                  className="relative bg-gradient-to-br from-amber-50 to-blue-50 rounded-2xl p-8 border border-gray-200"
-                  style={{ backgroundColor: "#F5F3F0" }}
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center">
-                        <Sparkles className="w-6 h-6 text-white" />
-                      </div>
-                      <div>
-                        <p className="font-semibold text-black">AI Analysis</p>
-                        <p className="text-sm text-gray-600">Instant style detection</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
-                        <TrendingUp className="w-6 h-6 text-white" />
-                      </div>
-                      <div>
-                        <p className="font-semibold text-black">Smart Matching</p>
-                        <p className="text-sm text-gray-600">Perfect outfit combinations</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
-                        <Heart className="w-6 h-6 text-white" />
-                      </div>
-                      <div>
-                        <p className="font-semibold text-black">Personalized</p>
-                        <p className="text-sm text-gray-600">Just for your style</p>
-                      </div>
-                    </div>
-                  </div>
+            <div className="asymmetric-item-small flex flex-col gap-8">
+              <div className="group relative flex-1 overflow-hidden bg-gray-100">
+                <img src="/assets/men.png" alt="Men's Collection" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                  <Link href="/men" className="font-serif text-2xl text-white tracking-widest group-hover:scale-110 transition-transform">
+                    Men
+                  </Link>
+                </div>
+              </div>
+              <div className="group relative h-1/3 overflow-hidden bg-gray-100">
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-8 bg-accent/5">
+                   <p className="small-caps mb-4 text-accent">Personal Stylist</p>
+                   <h3 className="font-serif text-2xl text-center mb-6">Discover your perfect fit with AI</h3>
+                   <Link href="/ai-chat" className="small-caps border-b border-foreground">Try it now</Link>
                 </div>
               </div>
             </div>
@@ -130,147 +80,86 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-20 bg-gray-50">
-        <div className="container">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-black mb-4">Why Choose StyleAI?</h2>
-            <p className="text-xl text-gray-600">Everything you need to look amazing</p>
+      {/* New Arrivals Horizontal Scroll */}
+      <section className="py-24 bg-foreground/2">
+        <div className="container mb-12 flex justify-between items-end">
+          <div>
+            <p className="small-caps text-accent mb-4">Latest Additions</p>
+            <h2 className="heading-section">New Arrivals</h2>
           </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: Sparkles,
-                title: "AI-Powered Recommendations",
-                description: "Get personalized outfit suggestions based on your unique style and preferences",
-              },
-              {
-                icon: TrendingUp,
-                title: "Budget-Friendly Bundles",
-                description: "Create complete outfits within your budget with our smart bundling system",
-              },
-              {
-                icon: Heart,
-                title: "Style Confidence",
-                description: "Feel confident knowing your outfits are curated just for you",
-              },
-            ].map((feature, i) => (
-              <div
-                key={i}
-                className="bg-white p-8 rounded-xl border border-gray-200 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 animate-fade-in"
-                style={{ animationDelay: `${i * 100}ms` }}
-              >
-                <feature.icon className="w-12 h-12 mb-4" style={{ color: "#8B7355" }} />
-                <h3 className="text-xl font-bold text-black mb-3">{feature.title}</h3>
-                <p className="text-gray-600">{feature.description}</p>
-              </div>
+          <Link href="/women" className="small-caps border-b border-foreground pb-1 mb-2">View All</Link>
+        </div>
+        
+        <div className="container overflow-x-auto no-scrollbar pb-12">
+          <div className="flex gap-8 w-max">
+            {newArrivals.map((product) => (
+              <Link key={product.id} href={`/product/${product.id}`} className="w-[300px] product-card-luxury group">
+                <div className="product-image-container">
+                  <img src={product.imageUrl || ""} alt={product.name} />
+                  <div className="add-to-cart-overlay">
+                    Quick View
+                  </div>
+                </div>
+                <div>
+                  <h3 className="font-serif text-lg mb-1">{product.name}</h3>
+                  <p className="font-sans font-light text-sm text-foreground/60">${product.price}</p>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Featured Collections */}
-      <section className="py-20">
-        <div className="container">
-          <div className="flex items-center justify-between mb-12">
-            <div>
-              <h2 className="text-4xl font-bold text-black mb-2">Featured Collections</h2>
-              <p className="text-gray-600">Explore our latest and most popular items</p>
-            </div>
-            <Link href="/women">
-              <a className="flex items-center gap-2 text-black font-semibold hover:gap-3 transition-all">
-                View All <ChevronRight className="w-5 h-5" />
-              </a>
-            </Link>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Men's Collection */}
-            <Link href="/men">
-              <a className="group relative overflow-hidden rounded-2xl h-80 bg-gradient-to-br from-gray-900 to-gray-800 hover:shadow-2xl transition-all duration-300">
-                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition-all duration-300" />
-                <div className="absolute inset-0 flex flex-col justify-end p-8">
-                  <h3 className="text-4xl font-bold text-white mb-2">Men's Collection</h3>
-                  <p className="text-gray-200 mb-4">Discover timeless styles for every occasion</p>
-                  <div className="flex items-center gap-2 text-white font-semibold group-hover:gap-3 transition-all">
-                    Shop Now <ChevronRight className="w-5 h-5" />
-                  </div>
-                </div>
-              </a>
-            </Link>
-
-            {/* Women's Collection */}
-            <Link href="/women">
-              <a className="group relative overflow-hidden rounded-2xl h-80 bg-gradient-to-br from-amber-900 to-amber-800 hover:shadow-2xl transition-all duration-300">
-                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition-all duration-300" />
-                <div className="absolute inset-0 flex flex-col justify-end p-8">
-                  <h3 className="text-4xl font-bold text-white mb-2">Women's Collection</h3>
-                  <p className="text-gray-200 mb-4">Express your unique style with our curated selection</p>
-                  <div className="flex items-center gap-2 text-white font-semibold group-hover:gap-3 transition-all">
-                    Shop Now <ChevronRight className="w-5 h-5" />
-                  </div>
-                </div>
-              </a>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-gray-900 to-gray-800">
-        <div className="container text-center">
-          <h2 className="text-4xl font-bold text-white mb-6">Ready to Find Your Perfect Style?</h2>
-          <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
-            Let our AI assistant help you discover outfits that match your unique style, body type, and budget.
-          </p>
-          <Link href="/ai-chat">
-            <a className="btn-primary px-8 py-4 text-lg font-semibold inline-flex items-center gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1" style={{ backgroundColor: "#D4A574" }}>
-              <Sparkles className="w-5 h-5" />
-              Start Your Style Journey
-            </a>
-          </Link>
-        </div>
-      </section>
-
       {/* Footer */}
-      <footer className="bg-black text-white py-12">
+      <footer className="bg-foreground text-background py-24">
         <div className="container">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 mb-24">
+            <div className="md:col-span-1">
+              <h2 className="font-serif text-4xl tracking-widest uppercase mb-8">Aura</h2>
+              <p className="font-sans font-light text-background/60 text-sm leading-relaxed">
+                Defining the future of fashion through artificial intelligence and timeless craftsmanship.
+              </p>
+            </div>
+            
             <div>
-              <div className="flex items-center gap-2 mb-4">
-                <ShoppingBag className="w-6 h-6" style={{ color: "#D4A574" }} />
-                <span className="font-bold text-lg">StyleAI</span>
+              <p className="small-caps mb-8 text-background/40">Shop</p>
+              <ul className="space-y-4">
+                <li><Link href="/men" className="small-caps hover:text-accent">Men</Link></li>
+                <li><Link href="/women" className="small-caps hover:text-accent">Women</Link></li>
+                <li><Link href="/accessories" className="small-caps hover:text-accent">Accessories</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="small-caps mb-8 text-background/40">Support</p>
+              <ul className="space-y-4">
+                <li><Link href="/profile" className="small-caps hover:text-accent">Account</Link></li>
+                <li><Link href="/cart" className="small-caps hover:text-accent">Orders</Link></li>
+                <li><button className="small-caps hover:text-accent">Contact</button></li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="small-caps mb-8 text-background/40">Newsletter</p>
+              <div className="relative">
+                <input 
+                  type="email" 
+                  placeholder="Join the mailing list" 
+                  className="bg-transparent border-b border-background/20 py-3 w-full focus:outline-none focus:border-accent transition-colors font-sans font-light text-sm"
+                />
+                <button className="absolute right-0 top-1/2 -translate-y-1/2 text-accent">
+                  <ArrowRight className="w-5 h-5" />
+                </button>
               </div>
-              <p className="text-gray-400">Your AI-powered fashion companion</p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Shop</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link href="/men"><a className="hover:text-white transition">Men</a></Link></li>
-                <li><Link href="/women"><a className="hover:text-white transition">Women</a></Link></li>
-                <li><Link href="/ai-chat"><a className="hover:text-white transition">AI Stylist</a></Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Company</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition">About</a></li>
-                <li><a href="#" className="hover:text-white transition">Contact</a></li>
-                <li><a href="#" className="hover:text-white transition">Blog</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Legal</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition">Privacy</a></li>
-                <li><a href="#" className="hover:text-white transition">Terms</a></li>
-                <li><a href="#" className="hover:text-white transition">Cookies</a></li>
-              </ul>
             </div>
           </div>
-          <div className="border-t border-gray-800 pt-8 text-center text-gray-400">
-            <p>&copy; 2026 StyleAI. All rights reserved. | Powered by AI Fashion Technology</p>
+          
+          <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-background/5">
+            <p className="small-caps text-[10px] text-background/40">&copy; 2026 Aura Collective. All Rights Reserved.</p>
+            <div className="flex gap-8 mt-4 md:mt-0">
+               <button className="small-caps text-[10px] text-background/40">Privacy</button>
+               <button className="small-caps text-[10px] text-background/40">Terms</button>
+            </div>
           </div>
         </div>
       </footer>
