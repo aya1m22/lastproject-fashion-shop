@@ -139,7 +139,7 @@ export default function ProductDetail() {
             <div className="mb-10">
               <p className="small-caps mb-4">Select Color</p>
               <div className="flex gap-4">
-                {colors.map((color) => (
+                {colors.map((color: any) => (
                   <button
                     key={color}
                     onClick={() => setSelectedColor(color)}
@@ -167,7 +167,7 @@ export default function ProductDetail() {
                 <button className="small-caps text-foreground/40 border-b border-transparent hover:border-foreground/20 transition-all">Size Guide</button>
               </div>
               <div className="flex flex-wrap gap-3">
-                {sizes.map((size) => (
+                {sizes.map((size: any) => (
                   <button
                     key={size}
                     onClick={() => setSelectedSize(size)}
@@ -237,7 +237,7 @@ export default function ProductDetail() {
             <Link href="/women" className="small-caps border-b border-foreground pb-1">View Collection</Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {recommended.map((item) => (
+            {recommended.map((item: any) => (
               <Link key={item.id} href={`/product/${item.id}`} className="product-card-luxury group">
                 <div className="product-image-container">
                   <img src={item.imageUrl || ""} alt={item.name} />

@@ -14,7 +14,7 @@ export default function Checkout() {
 
   const { data: cartItems = [], isLoading } = trpc.products.list.useQuery({ limit: 5 }); // Mocking cart for design
 
-  const subtotal = cartItems.reduce((acc, item) => acc + Number(item.price), 0);
+  const subtotal = cartItems.reduce((acc: number, item: any) => acc + Number(item.price), 0);
   const shipping = 0;
   const total = subtotal + shipping;
 
@@ -109,7 +109,7 @@ export default function Checkout() {
                 <div className="py-8 border-t border-foreground/10">
                    <h3 className="small-caps text-[10px] text-foreground/40 mb-6 uppercase">Order Summary</h3>
                    <div className="space-y-4 mb-8">
-                     {cartItems.map((item) => (
+                     {cartItems.map((item: any) => (
                        <div key={item.id} className="flex justify-between items-center">
                          <span className="font-sans font-light text-sm">{item.name}</span>
                          <span className="font-sans font-light text-sm">${item.price}</span>

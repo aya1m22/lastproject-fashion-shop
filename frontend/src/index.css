@@ -71,7 +71,7 @@
 
   /* Buttons - Ghost Style */
   .btn-ghost {
-    @apply border border-foreground px-8 py-4 small-caps transition-all duration-300 flex items-center justify-center gap-2;
+    @apply border border-foreground px-8 py-4 font-sans text-[11px] uppercase tracking-[0.2em] font-medium transition-all duration-300 flex items-center justify-center gap-2;
     background: transparent;
   }
 
@@ -80,7 +80,7 @@
   }
 
   .btn-filled {
-    @apply bg-foreground text-background px-8 py-4 small-caps transition-all duration-300 flex items-center justify-center gap-2;
+    @apply bg-foreground text-background px-8 py-4 font-sans text-[11px] uppercase tracking-[0.2em] font-medium transition-all duration-300 flex items-center justify-center gap-2;
   }
 
   .btn-filled:hover {
@@ -89,7 +89,7 @@
 
   /* Product Grid & Cards */
   .product-card-luxury {
-    @apply relative group cursor-pointer overflow-hidden;
+    @apply relative cursor-pointer overflow-hidden;
   }
 
   .product-image-container {
@@ -101,7 +101,7 @@
   }
 
   .add-to-cart-overlay {
-    @apply absolute bottom-0 left-0 right-0 bg-foreground/90 text-background py-3 text-center small-caps transform translate-y-full transition-transform duration-300 group-hover:translate-y-0;
+    @apply absolute bottom-0 left-0 right-0 bg-foreground/90 text-background py-3 text-center font-sans text-[11px] uppercase tracking-[0.2em] font-medium transform translate-y-full transition-transform duration-300 group-hover:translate-y-0;
   }
 
   /* Form Fields - Underline Only */

@@ -92,7 +92,7 @@ export default function Home() {
         
         <div className="container overflow-x-auto no-scrollbar pb-12">
           <div className="flex gap-8 w-max">
-            {newArrivals.map((product) => (
+            {newArrivals.map((product: any) => (
               <Link key={product.id} href={`/product/${product.id}`} className="w-[300px] product-card-luxury group">
                 <div className="product-image-container">
                   <img src={product.imageUrl || ""} alt={product.name} />

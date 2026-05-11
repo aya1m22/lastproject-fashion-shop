@@ -89,7 +89,7 @@ export default function Navbar({ transparent = false }: { transparent?: boolean 
                             <div className="flex justify-between items-start mb-1">
                               <h3 className="font-serif text-lg">{item.product?.name}</h3>
                               <button 
-                                onClick={() => removeItemMutation.mutate({ id: item.id })}
+                                onClick={() => removeItemMutation.mutate({ cartItemId: item.id })}
                                 className="text-foreground/30 hover:text-foreground transition-colors"
                               >
                                 <X className="w-4 h-4" />
