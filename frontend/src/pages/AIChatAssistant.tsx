@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { ChevronLeft, Loader2, Send, ShoppingBag } from "lucide-react";
+import { ChevronLeft, Loader2, Send, ShoppingBag, X, User, Search } from "lucide-react";
+import Navbar from "@/components/Navbar";
 
-type ConversationStep = "greeting" | "photo" | "bodyType" | "budget" | "recommendations";
+type ConversationStep = "greeting" | "gender" | "photo" | "bodyType" | "budget" | "recommendations";
 
 interface Message {
   id: string;
@@ -50,8 +51,7 @@ export default function AIChatAssistant() {
       {
         id: "1",
         role: "ai",
-        content:
-          "Hi! I am your AI fashion assistant. Are you shopping for Men's or Women's clothing?",
+        content: "Welcome to Aura's AI Concierge. I will help you find the perfect wardrobe based on your unique profile. Shall we begin?",
       },
     ]);
   }, []);
@@ -60,14 +60,20 @@ export default function AIChatAssistant() {
     setMessages((prev) => [...prev, { id: String(prev.length + 1), role, content }]);
   };
 
+  const handleStart = () => {
+    appendMessage("user", "Yes, let's start.");
+    appendMessage("ai", "Are you shopping for Men's or Women's collection today?");
+    setStep("gender");
+  };
+
   const handleGenderSelection = (gender: "men" | "women") => {
     setProfile((prev) => ({ ...prev, gender }));
-    appendMessage("user", `I am shopping for ${gender === "men" ? "Men" : "Women"} clothing.`);
+    appendMessage("user", `I am shopping for ${gender === "men" ? "Men" : "Women"}.`);
     appendMessage(
       "ai",
       gender === "men"
-        ? "Great. For men, I only need a skin photo to recommend the best clothing colors plus watch and ring colors. Please upload a clear skin/face photo."
-        : "Perfect. Please upload a clear face/skin photo so I can analyze your tone and style direction.",
+        ? "Excellent. For men, I focus on your skin tone to curate the perfect color palette for your apparel and accessories. Please upload a clear photo of your skin or face."
+        : "Perfect. Please upload a clear photo of your face or skin so I can analyze your undertones and style direction.",
     );
     setStep("photo");
   };
@@ -78,12 +84,7 @@ export default function AIChatAssistant() {
 
     const validTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
     if (!validTypes.includes(file.type)) {
-      setPhotoError("Please upload JPG, PNG, WebP, or GIF.");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setPhotoError("Maximum file size is 5MB.");
+      setPhotoError("Please upload a high-quality JPG or PNG image.");
       return;
     }
 
@@ -104,7 +105,7 @@ export default function AIChatAssistant() {
       });
 
       if (!result.success) {
-        setPhotoError(result.error || "Could not analyze photo.");
+        setPhotoError(result.error || "Analysis failed. Please try a clearer photo.");
         setLoading(false);
         return;
       }
@@ -124,20 +125,20 @@ export default function AIChatAssistant() {
         ringColors,
       }));
 
-      appendMessage("user", "Photo uploaded successfully.");
+      appendMessage("user", "Photo uploaded.");
 
       if (profile.gender === "men") {
         appendMessage(
           "ai",
-          `Color analysis complete.\nSkin tone: ${analysis.skinTone}\nClothing colors: ${colors.join(", ")}\nWatch colors: ${watchColors.join(", ")}\nRing colors: ${ringColors.join(", ")}\nOpen Men's collection to see matching products.`,
+          `Analysis complete.\n\nYour Skin Tone: ${analysis.skinTone}\nRecommended Palette: ${colors.join(", ")}\nAccessory Tones: ${watchColors.join(", ")}\n\nYou can now browse the collection with your personalized filters applied.`,
         );
         setStep("recommendations");
       } else {
-        appendMessage("ai", "Great. What is your body type? This helps refine your recommendations.");
+        appendMessage("ai", "Wonderful. To ensure the perfect fit, please select your body silhouette.");
         setStep("bodyType");
       }
     } catch {
-      setPhotoError("Failed to analyze photo. Please try again.");
+      setPhotoError("Service momentarily unavailable. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -145,15 +146,15 @@ export default function AIChatAssistant() {
 
   const handleBodyTypeSelection = (bodyType: string) => {
     setProfile((prev) => ({ ...prev, bodyType }));
-    appendMessage("user", `My body type is ${BODY_TYPES.find((item) => item.id === bodyType)?.label}.`);
-    appendMessage("ai", "Great. What is your budget? (example: 250)");
+    appendMessage("user", `My silhouette is ${BODY_TYPES.find((item) => item.id === bodyType)?.label}.`);
+    appendMessage("ai", "Lastly, what is your preferred investment for this wardrobe? (Example: 500)");
     setStep("budget");
   };
 
   const handleBudgetInput = () => {
     const budget = Number.parseFloat(userInput.replace(/[^0-9.]/g, ""));
     if (!Number.isFinite(budget) || budget <= 0) {
-      alert("Please enter a valid budget amount.");
+      alert("Please enter a valid numeric value.");
       return;
     }
 
@@ -161,7 +162,7 @@ export default function AIChatAssistant() {
     appendMessage("user", `My budget is $${budget}.`);
     appendMessage(
       "ai",
-      `Profile saved.\nSkin tone: ${profile.skinTone}\nColors: ${(profile.colors || []).join(", ")}\nBody type: ${BODY_TYPES.find((item) => item.id === profile.bodyType)?.label}\nOpen the ${profile.gender === "men" ? "Men" : "Women"} section to shop recommended items.`,
+      `Your profile is now complete.\n\nUndertone: ${profile.skinTone}\nSilhouette: ${BODY_TYPES.find((item) => item.id === profile.bodyType)?.label}\nInvestment: $${budget}\n\nI have curated a selection specifically for you.`,
     );
     setUserInput("");
     setStep("recommendations");
@@ -170,100 +171,98 @@ export default function AIChatAssistant() {
   const recommendationLink = profile.gender === "men" ? "/men" : "/women";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      <nav className="border-b border-slate-700 sticky top-0 bg-slate-900/95 backdrop-blur z-50">
-        <div className="container flex items-center justify-between h-16">
-          <Link href="/" className="text-2xl font-bold text-white flex items-center gap-2">
-            <ShoppingBag className="w-8 h-8" style={{ color: "#FFE66D" }} />
-            StyleAI
-          </Link>
-          <Link href="/" className="flex items-center gap-2 text-gray-300 hover:text-white transition">
-            <ChevronLeft className="w-4 h-4" />
-            Back
-          </Link>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <Navbar />
 
-      <div className="container py-8">
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-slate-800/50 backdrop-blur rounded-lg border border-slate-700 p-6 mb-6 h-96 overflow-y-auto">
+      <main className="flex-1 container pt-32 pb-12 flex flex-col max-w-3xl">
+        <div className="mb-12 text-center">
+           <p className="small-caps text-accent mb-4">Aura Concierge</p>
+           <h1 className="font-serif text-4xl">AI Stylist Assistant</h1>
+        </div>
+
+        {/* Chat Interface */}
+        <div className="flex-1 flex flex-col bg-foreground/[0.02] border border-foreground/5 p-8 overflow-hidden">
+          <div className="flex-1 overflow-y-auto no-scrollbar space-y-8 pr-4">
             {messages.map((message) => (
-              <div key={message.id} className={`mb-4 ${message.role === "user" ? "text-right" : "text-left"}`}>
-                <div
-                  className={`inline-block max-w-xs px-4 py-2 rounded-lg ${
-                    message.role === "user" ? "bg-blue-600 text-white" : "bg-slate-700 text-gray-100"
-                  }`}
-                >
-                  <p className="whitespace-pre-wrap text-sm">{message.content}</p>
+              <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[80%] ${message.role === "user" ? "bg-foreground text-background p-4" : "p-4 border border-foreground/10 bg-background"}`}>
+                  <p className="font-sans font-light text-sm leading-relaxed whitespace-pre-wrap">
+                    {message.content}
+                  </p>
                 </div>
               </div>
             ))}
             <div ref={messagesEndRef} />
           </div>
 
-          {step === "greeting" && (
-            <div className="grid grid-cols-2 gap-4">
-              <button onClick={() => handleGenderSelection("men")} className="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition">
-                Men
-              </button>
-              <button onClick={() => handleGenderSelection("women")} className="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition">
-                Women
-              </button>
-            </div>
-          )}
+          <div className="mt-8 pt-8 border-t border-foreground/5">
+            {step === "greeting" && (
+              <button onClick={handleStart} className="btn-ghost w-full">Begin Consultation</button>
+            )}
 
-          {step === "photo" && (
-            <div className="space-y-4">
-              {photoError && <div className="p-3 bg-red-500/20 text-red-300 rounded-lg text-sm">{photoError}</div>}
-              <label className="block">
-                <input type="file" accept="image/*" onChange={handlePhotoUpload} disabled={loading} className="hidden" />
-                <div className="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition cursor-pointer text-center">
-                  {loading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : "Upload Skin Photo"}
-                </div>
-              </label>
-            </div>
-          )}
+            {step === "gender" && (
+              <div className="grid grid-cols-2 gap-4">
+                <button onClick={() => handleGenderSelection("men")} className="btn-ghost">Men</button>
+                <button onClick={() => handleGenderSelection("women")} className="btn-ghost">Women</button>
+              </div>
+            )}
 
-          {step === "bodyType" && (
-            <div className="space-y-3">
-              {BODY_TYPES.map((type) => (
-                <button
-                  key={type.id}
-                  onClick={() => handleBodyTypeSelection(type.id)}
-                  className="w-full px-4 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition text-left"
-                >
-                  <p className="font-medium">{type.label}</p>
-                  <p className="text-sm text-gray-300">{type.description}</p>
+            {step === "photo" && (
+              <div className="space-y-4 text-center">
+                {photoError && <p className="text-red-500 text-[10px] small-caps mb-4">{photoError}</p>}
+                <label className="block">
+                  <input type="file" accept="image/*" onChange={handlePhotoUpload} disabled={loading} className="hidden" />
+                  <div className="btn-ghost cursor-pointer">
+                    {loading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : "Upload Portrait"}
+                  </div>
+                </label>
+                <p className="text-[10px] text-foreground/30 small-caps">Privacy Guaranteed &mdash; Images are processed securely</p>
+              </div>
+            )}
+
+            {step === "bodyType" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {BODY_TYPES.map((type) => (
+                  <button
+                    key={type.id}
+                    onClick={() => handleBodyTypeSelection(type.id)}
+                    className="p-4 border border-foreground/10 hover:border-foreground/40 transition-all text-left"
+                  >
+                    <p className="small-caps mb-1">{type.label}</p>
+                    <p className="text-[10px] text-foreground/40 leading-tight">{type.description}</p>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {step === "budget" && (
+              <div className="flex gap-4">
+                <input
+                  type="text"
+                  placeholder="Enter Amount"
+                  value={userInput}
+                  onChange={(event) => setUserInput(event.target.value)}
+                  onKeyDown={(event) => event.key === "Enter" && handleBudgetInput()}
+                  className="input-luxury flex-1 h-14 px-4"
+                />
+                <button onClick={handleBudgetInput} className="btn-ghost aspect-square w-14 p-0">
+                  <Send className="w-4 h-4" />
                 </button>
-              ))}
-            </div>
-          )}
+              </div>
+            )}
 
-          {step === "budget" && (
-            <div className="flex gap-2">
-              <input
-                type="text"
-                placeholder="Enter budget (e.g. 300)"
-                value={userInput}
-                onChange={(event) => setUserInput(event.target.value)}
-                onKeyDown={(event) => event.key === "Enter" && handleBudgetInput()}
-                className="flex-1 px-4 py-2 bg-slate-700 text-white rounded-lg border border-slate-600 focus:border-blue-500 outline-none"
-              />
-              <button onClick={handleBudgetInput} className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
-                <Send className="w-5 h-5" />
-              </button>
-            </div>
-          )}
-
-          {step === "recommendations" && (
-            <div className="text-center">
-              <Link href={recommendationLink} className="inline-block px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
-                View Matching Products
+            {step === "recommendations" && (
+              <Link href={recommendationLink} className="btn-filled w-full flex items-center justify-center">
+                Explore My Recommendations
               </Link>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      </div>
+      </main>
+
+      <footer className="py-8 text-center border-t border-foreground/5">
+         <p className="small-caps text-[10px] text-foreground/40">&copy; 2026 Aura Collective AI.</p>
+      </footer>
     </div>
   );
 }

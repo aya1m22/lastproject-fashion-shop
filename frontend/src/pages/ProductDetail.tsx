@@ -185,10 +185,14 @@ export default function ProductDetail() {
             <div className="space-y-6">
               <button
                 onClick={handleAddToCart}
-                disabled={isAdding}
-                className="btn-ghost w-full py-5 text-sm tracking-[0.2em] relative overflow-hidden"
+                disabled={isAdding || product.stock === 0}
+                className={`w-full py-5 text-sm tracking-[0.2em] relative overflow-hidden transition-all duration-300 ${
+                  product.stock === 0 
+                  ? "bg-red-500/10 text-red-500 border border-red-500/20 cursor-not-allowed uppercase" 
+                  : "btn-ghost"
+                }`}
               >
-                {isAdding ? "Processing..." : "Add to Bag"}
+                {isAdding ? "Processing..." : product.stock === 0 ? "Out of Stock" : "Add to Bag"}
               </button>
               
               <button 

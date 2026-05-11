@@ -86,6 +86,12 @@ export const initialCatalog: CatalogProduct[] = [
   makeProduct(2106, "Men Ring - Silver", "Silver ring with clean geometric profile.", "79.00", "accessories", "rings", "https://i.pinimg.com/236x/51/bf/ab/51bfabc08a46d5690ffb2c4096398baf.jpg", ["7", "8", "9", "10", "11", "12"], { Silver: 3 }, ["ring", "silver", "men"], ["cool", "neutral"], ["all"]),
   makeProduct(2107, "Men Ring - Black", "Bold black ring for statement styling.", "74.00", "accessories", "rings", "https://i.pinimg.com/236x/54/da/c4/54dac4fdadae1c121bd93674053ee66c.jpg", ["7", "8", "9", "10", "11", "12"], { Black: 3 }, ["ring", "black", "men"], ["cool", "deep"], ["all"]),
   makeProduct(2108, "Men Ring - White", "White-toned minimalist ring for clean looks.", "74.00", "accessories", "rings", "https://i.pinimg.com/236x/8e/d5/a6/8ed5a64aa84c581862de9b092e4c7c7f.jpg", ["7", "8", "9", "10", "11", "12"], { White: 3 }, ["ring", "white", "men"], ["warm", "neutral"], ["all"]),
+  
+  // Babies Category
+  makeProduct(3001, "Organic Cotton Onesie", "Ultra-soft organic cotton onesie for delicate skin.", "24.00", "babies", "clothing", "https://i.pinimg.com/236x/01/95/9b/01959b5832a87d605c31256795f59013.jpg", ["0-3M", "3-6M", "6-12M"], { White: 10, Sky: 5, Rose: 5 }, ["organic", "basics"]),
+  makeProduct(3002, "Knit Baby Sweater", "Warm hand-knit sweater in soft ivory wool.", "45.00", "babies", "clothing", "https://i.pinimg.com/236x/77/8c/d7/778cd78e4740263f339462e740cf433a.jpg", ["6-12M", "12-18M", "18-24M"], { Ivory: 5, Gray: 3 }, ["winter", "knit"]),
+  makeProduct(3003, "Soft Leather Booties", "Handcrafted soft leather booties for first steps.", "35.00", "babies", "shoes", "https://i.pinimg.com/236x/8e/9c/e8/8e9ce8e843e9339a9339a9339a9339a9.jpg", ["2", "3", "4", "5"], { Tan: 4, Brown: 4 }, ["shoes", "leather"]),
+  makeProduct(3004, "Baby Beanie & Mittens", "Cozy set for cool weather outings.", "18.00", "babies", "accessories", "https://i.pinimg.com/236x/7d/83/81/7d83818e843e9339a9339a9339a9339a9.jpg", ["One Size"], { Gray: 10, Beige: 10 }, ["accessories", "winter"]),
 ];
 
 export const catalogById = new Map(initialCatalog.map((product) => [product.id, product]));
