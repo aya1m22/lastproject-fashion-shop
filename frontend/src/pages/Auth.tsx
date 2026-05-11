@@ -1,106 +1,148 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
-import { ShoppingBag, Loader2 } from "lucide-react";
+import { ShoppingBag, Loader2, Mail, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import Navbar from "@/components/Navbar";
 
 export default function Auth() {
   const [, setLocation] = useLocation();
   const { user, isAuthenticated, loading } = useAuth();
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (!loading && isAuthenticated && user) {
-      // Redirect to profile or home after successful login
       setLocation("/profile");
     }
   }, [isAuthenticated, loading, user, setLocation]);
 
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+    setSending(true);
+    try {
+      const res = await fetch("/api/auth/request-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (res.ok) setSent(true);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSending(false);
+    }
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-red-500 mx-auto mb-4" />
-          <p className="text-gray-600">Authenticating...</p>
-        </div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-accent" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black to-gray-900 flex items-center justify-center">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-lg shadow-xl p-8">
-          <div className="flex items-center justify-center gap-2 mb-8">
-            <ShoppingBag className="w-8 h-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-black">StyleAI</h1>
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <Navbar />
+      
+      <main className="flex-1 flex items-center justify-center p-6 pt-32">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md"
+        >
+          <div className="text-center mb-12">
+            <p className="small-caps text-accent mb-4">Aura Membership</p>
+            <h1 className="font-serif text-4xl mb-4">The Concierge Entry</h1>
+            <p className="font-sans font-light text-sm text-foreground/60">
+              Sign in to access your curated wardrobe and AI styling services.
+            </p>
           </div>
 
-          <h2 className="text-3xl font-bold text-black text-center mb-2">Welcome</h2>
-          <p className="text-gray-600 text-center mb-8">Sign in to access your account and shop with AI recommendations</p>
+          {!sent ? (
+            <div className="space-y-10">
+              <form onSubmit={handleEmailLogin} className="space-y-6">
+                <div>
+                  <label className="small-caps text-[10px] mb-2 block opacity-40">Direct Email Entry</label>
+                  <div className="relative">
+                    <input
+                      type="email"
+                      placeholder="Enter your email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="input-luxury pr-12"
+                      required
+                    />
+                    <button 
+                      type="submit" 
+                      disabled={sending}
+                      className="absolute right-0 top-1/2 -translate-y-1/2 text-accent p-2"
+                    >
+                      {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-5 h-5" />}
+                    </button>
+                  </div>
+                  <p className="text-[10px] text-foreground/30 mt-2 italic">
+                    We will send a secure magic link to your inbox.
+                  </p>
+                </div>
+              </form>
 
-          <a
-            href={getLoginUrl()}
-            className="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-4 rounded-lg transition flex items-center justify-center gap-2 mb-4"
-          >
-            <ShoppingBag className="w-5 h-5" />
-            Sign In with Manus
-          </a>
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-foreground/5"></div></div>
+                <div className="relative flex justify-center text-[10px] small-caps"><span className="px-4 bg-background text-foreground/30">Or select quick access</span></div>
+              </div>
 
-          <div className="relative mb-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300"></div>
+              <div className="grid grid-cols-1 gap-4">
+                <a
+                  href={`${getLoginUrl()}?role=admin`}
+                  className="btn-filled flex items-center justify-center gap-2 group"
+                >
+                  Enter as Admin
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </a>
+                <a
+                  href={`${getLoginUrl()}?role=user`}
+                  className="btn-ghost flex items-center justify-center gap-2 group"
+                >
+                  Enter as Customer
+                </a>
+              </div>
             </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">or</span>
-            </div>
-          </div>
-
-          <div className="bg-gray-50 rounded-lg p-6 mb-6">
-            <h3 className="font-semibold text-black mb-3">New to StyleAI?</h3>
-            <p className="text-sm text-gray-600 mb-4">Create an account to start shopping and get personalized AI style recommendations.</p>
-            <a
-              href={getLoginUrl()}
-              className="w-full border-2 border-red-500 text-red-500 hover:bg-red-50 font-semibold py-2 px-4 rounded-lg transition text-center"
+          ) : (
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="text-center py-12 border border-foreground/5 bg-foreground/[0.02]"
             >
-              Create Account
-            </a>
-          </div>
+              <Mail className="w-12 h-12 text-accent mx-auto mb-6" strokeWidth={1} />
+              <h2 className="font-serif text-2xl mb-4">Check Your Inbox</h2>
+              <p className="font-sans font-light text-sm text-foreground/60 px-8">
+                A secure entry link has been sent to <span className="font-medium text-foreground">{email}</span>. 
+                Please click the link to verify your identity.
+              </p>
+              <button 
+                onClick={() => setSent(false)} 
+                className="mt-8 small-caps border-b border-foreground/20 hover:border-foreground"
+              >
+                Back to sign in
+              </button>
+            </motion.div>
+          )}
 
-          <div className="text-center text-sm text-gray-600">
-            <p>By signing in, you agree to our</p>
-            <div className="flex justify-center gap-2 mt-2">
-              <a href="#" className="text-red-500 hover:text-red-600">Terms of Service</a>
-              <span>•</span>
-              <a href="#" className="text-red-500 hover:text-red-600">Privacy Policy</a>
+          <div className="mt-20 text-center text-[10px] small-caps text-foreground/30 space-y-4">
+            <p>Timeless Craftsmanship &mdash; Intelligence in Design</p>
+            <div className="flex justify-center gap-6">
+              <a href="#" className="hover:text-accent transition-colors">Privacy</a>
+              <a href="#" className="hover:text-accent transition-colors">Terms</a>
+              <a href="#" className="hover:text-accent transition-colors">Concierge</a>
             </div>
           </div>
-        </div>
-
-        {/* Features */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="text-center text-white">
-            <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-3">
-              <span className="text-xl font-bold">✓</span>
-            </div>
-            <h3 className="font-semibold mb-1">AI Stylist</h3>
-            <p className="text-sm text-gray-400">Get personalized recommendations</p>
-          </div>
-          <div className="text-center text-white">
-            <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-3">
-              <span className="text-xl font-bold">✓</span>
-            </div>
-            <h3 className="font-semibold mb-1">Easy Checkout</h3>
-            <p className="text-sm text-gray-400">Fast and secure payments</p>
-          </div>
-          <div className="text-center text-white">
-            <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-3">
-              <span className="text-xl font-bold">✓</span>
-            </div>
-            <h3 className="font-semibold mb-1">Track Orders</h3>
-            <p className="text-sm text-gray-400">Monitor your purchases</p>
-          </div>
-        </div>
-      </div>
+        </motion.div>
+      </main>
     </div>
   );
 }

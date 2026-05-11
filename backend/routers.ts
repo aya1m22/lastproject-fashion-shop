@@ -1,4 +1,5 @@
-import { COOKIE_NAME, NOT_ADMIN_ERR_MSG } from "@shared/const";
+import { sendInvoiceEmail, sendPurchaseConfirmationEmail } from "./services/email";
+import { createOrderToken } from "./services/verification";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
@@ -156,27 +157,33 @@ export const appRouter = router({
         }),
       )
       .mutation(async ({ ctx, input }) => {
-        const db = await getDb();
-        if (!db) return { success: true, orderId: 0 };
-
-        const result = await db.insert(orders).values({
-          userId: ctx.user.id,
-          totalPrice: String(input.totalPrice),
-          status: "pending",
+        const token = createOrderToken(ctx.user.id, input);
+        const confirmUrl = `${ctx.req.protocol}://${ctx.req.get("host")}/api/auth/confirm-purchase?token=${token}`;
+        
+        await sendPurchaseConfirmationEmail(ctx.user.email || "customer@example.com", confirmUrl, {
+          total: input.totalPrice
         });
 
-        return { success: true, orderId: (result as any)?.insertId ?? 0 };
+        return { success: true, needsConfirmation: true };
       }),
 
     getOrders: protectedProcedure.query(async ({ ctx }) => {
       const db = await getDb();
       if (!db) return [];
+      
+      if (ctx.user.role === "admin") {
+        return db.select().from(orders);
+      }
       return db.select().from(orders).where(eq(orders.userId, ctx.user.id));
     }),
 
     list: protectedProcedure.query(async ({ ctx }) => {
       const db = await getDb();
       if (!db) return [];
+
+      if (ctx.user.role === "admin") {
+        return db.select().from(orders);
+      }
       return db.select().from(orders).where(eq(orders.userId, ctx.user.id));
     }),
   }),

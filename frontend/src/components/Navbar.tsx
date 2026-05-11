@@ -36,6 +36,7 @@ export default function Navbar({ transparent = false }: { transparent?: boolean 
             <Link href="/men" className="small-caps hover:text-accent transition-colors">Men</Link>
             <Link href="/women" className="small-caps hover:text-accent transition-colors">Women</Link>
             <Link href="/accessories" className="small-caps hover:text-accent transition-colors">Accessories</Link>
+            <Link href="/ai-chat" className="small-caps hover:text-accent transition-colors text-accent">AI Stylist</Link>
           </div>
           
           <Link href="/" className="font-serif text-3xl tracking-widest uppercase">

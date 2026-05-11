@@ -19,14 +19,14 @@ export default function Home() {
         <img 
           src="/assets/hero.png" 
           alt="Luxury Fashion Hero" 
-          className="absolute inset-0 w-full h-full object-cover brightness-90"
+          className="absolute inset-0 w-full h-full object-cover brightness-90 reveal-scale"
         />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-          <h1 className="heading-display text-white mb-6 fade-up">The New Era of Style</h1>
-          <p className="small-caps text-white/80 tracking-[0.4em] fade-up [animation-delay:200ms]">
+          <h1 className="heading-display text-white mb-6 reveal">The New Era of Style</h1>
+          <p className="small-caps text-white/80 tracking-[0.4em] reveal [animation-delay:400ms]">
             Curated by AI. Tailored for You.
           </p>
-          <div className="mt-12 fade-up [animation-delay:400ms]">
+          <div className="mt-12 reveal [animation-delay:800ms]">
             <Link href="/women" className="btn-ghost border-white text-white hover:bg-white hover:text-black">
               Explore Collection
             </Link>
@@ -35,7 +35,7 @@ export default function Home() {
       </section>
 
       {/* Editorial Strip */}
-      <section className="py-20 border-b border-foreground/5">
+      <section className="py-20 border-b border-foreground/5 reveal">
         <div className="container flex flex-col md:flex-row items-center justify-between gap-8">
           <h2 className="font-serif text-5xl md:text-7xl lg:text-8xl tracking-tight opacity-10 select-none uppercase">
             Spring Summer 2026
@@ -51,7 +51,7 @@ export default function Home() {
       <section className="py-24">
         <div className="container">
           <div className="asymmetric-grid">
-            <div className="asymmetric-item-large group relative aspect-[16/10] overflow-hidden bg-gray-100">
+            <div className="asymmetric-item-large group relative aspect-[16/10] overflow-hidden bg-gray-100 reveal">
               <img src="/assets/women.png" alt="Women's Collection" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
               <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
                 <Link href="/women" className="font-serif text-4xl text-white tracking-widest group-hover:scale-110 transition-transform">
@@ -59,7 +59,7 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-            <div className="asymmetric-item-small flex flex-col gap-8">
+            <div className="asymmetric-item-small flex flex-col gap-8 reveal [animation-delay:200ms]">
               <div className="group relative flex-1 overflow-hidden bg-gray-100">
                 <img src="/assets/men.png" alt="Men's Collection" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
@@ -81,7 +81,7 @@ export default function Home() {
       </section>
 
       {/* New Arrivals Horizontal Scroll */}
-      <section className="py-24 bg-foreground/2">
+      <section className="py-24 bg-foreground/2 reveal">
         <div className="container mb-12 flex justify-between items-end">
           <div>
             <p className="small-caps text-accent mb-4">Latest Additions</p>
@@ -93,7 +93,7 @@ export default function Home() {
         <div className="container overflow-x-auto no-scrollbar pb-12">
           <div className="flex gap-8 w-max">
             {newArrivals.map((product: any) => (
-              <Link key={product.id} href={`/product/${product.id}`} className="w-[300px] product-card-luxury group">
+              <Link key={product.id} href={`/product/${product.id}`} className="w-[300px] product-card-luxury group hover-lift">
                 <div className="product-image-container">
                   <img src={product.imageUrl || ""} alt={product.name} />
                   <div className="add-to-cart-overlay">

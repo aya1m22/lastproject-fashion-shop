@@ -210,6 +210,7 @@ class SDKServer {
       const { payload } = await jwtVerify(cookieValue, secretKey, {
         algorithms: ["HS256"],
       });
+      console.log("[Auth] Session payload verified:", payload);
       const { openId, appId, name } = payload as Record<string, unknown>;
 
       if (
@@ -217,7 +218,7 @@ class SDKServer {
         !isNonEmptyString(appId) ||
         !isNonEmptyString(name)
       ) {
-        console.warn("[Auth] Session payload missing required fields");
+        console.warn("[Auth] Session payload missing required fields", { openId, appId, name });
         return null;
       }
 
@@ -279,8 +280,8 @@ class SDKServer {
     const signedInAt = new Date();
     let user = await db.getUserByOpenId(sessionUserId);
 
-    // If user not in DB, sync from OAuth server automatically
-    if (!user) {
+    // If user not in DB, sync from OAuth server automatically (if configured)
+    if (!user && ENV.oAuthServerUrl) {
       try {
         const userInfo = await this.getUserInfoWithJwt(sessionCookie ?? "");
         await db.upsertUser({
@@ -295,6 +296,22 @@ class SDKServer {
         console.error("[Auth] Failed to sync user from OAuth:", error);
         throw ForbiddenError("Failed to sync user info");
       }
+    } else if (!user) {
+      // In mock mode without OAuth server, we might have created the user in mock-login
+      // but if DB is not available, we can't fetch it.
+      // For graduation project local mode, we can allow the request if the session is verified
+      // and mock a user object.
+      user = {
+        id: -1,
+        openId: session.openId,
+        name: session.name,
+        email: session.openId === 'mock-admin-123' ? "admin@aura.com" : "user@example.com",
+        loginMethod: "mock",
+        role: session.openId === 'mock-admin-123' ? "admin" : "user",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        lastSignedIn: signedInAt,
+      } as User;
     }
 
     if (!user) {
